@@ -114,8 +114,8 @@ export const AI_RULES = {
     sides: ARMS,
     bones: ARM_BONES,
     rest: 105,
-    target: 155,
-    start: 125,
+    target: 145,
+    start: 120,
     measure: (view) => {
       const arms = visibleSides(view)
       if (arms.length === 0) return null
