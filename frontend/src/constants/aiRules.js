@@ -67,6 +67,9 @@ export const AI_RULES = {
       left: { shoulder: 11, hip: 23, knee: 25, ankle: 27 },
       right: { shoulder: 12, hip: 24, knee: 26, ankle: 28 },
     },
+    required: ['hip', 'knee', 'ankle'],
+    minVisibility: 0.3,
+    hidden: 'Step back so your hips, knees and feet are in the frame',
     bones: [
       ['shoulder', 'hip'],
       ['hip', 'knee'],
@@ -93,6 +96,7 @@ export const AI_RULES = {
   'bicep-curl': {
     sides: ARMS,
     bones: ARM_BONES,
+    hidden: 'Step back so both arms are in the frame',
     rest: 150,
     target: 60,
     start: 120,
@@ -113,6 +117,7 @@ export const AI_RULES = {
   'shoulder-press': {
     sides: ARMS,
     bones: ARM_BONES,
+    hidden: 'Step back so both arms are in the frame',
     rest: 105,
     target: 145,
     start: 120,
@@ -133,6 +138,7 @@ export const AI_RULES = {
   'lateral-raise': {
     sides: ARMS,
     bones: ARM_BONES,
+    hidden: 'Step back so both arms are in the frame',
     rest: 25,
     target: 65,
     start: 45,
@@ -155,6 +161,7 @@ export const AI_RULES = {
     sides: BODY,
     required: ['shoulder', 'elbow'],
     bones: BODY_BONES,
+    hidden: 'Step back so your whole body is in the frame',
     rest: 40,
     target: 105,
     start: 70,

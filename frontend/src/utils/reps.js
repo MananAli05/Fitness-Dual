@@ -24,11 +24,11 @@ export function isVisible(...points) {
   return points.every((point) => point.visibility > MIN_VISIBILITY)
 }
 
-export function readSides(points, sides, required) {
+export function readSides(points, sides, required, minVisibility = MIN_VISIBILITY) {
   const read = (side) => {
     const joints = Object.fromEntries(Object.entries(sides[side]).map(([name, index]) => [name, points[index]]))
     const needed = required ?? Object.keys(joints)
-    return isVisible(...needed.map((name) => joints[name])) ? joints : null
+    return needed.every((name) => joints[name].visibility > minVisibility) ? joints : null
   }
   return { left: read('left'), right: read('right') }
 }

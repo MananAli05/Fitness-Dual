@@ -1,23 +1,35 @@
-import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
+import { PoseLandmarker } from '@mediapipe/tasks-vision'
+import wasmLoaderPath from '@mediapipe/tasks-vision/vision_wasm_internal.js?url'
+import wasmBinaryPath from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url'
 
-const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm'
-const MODEL_URL =
-  'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
+const MODEL_URL = '/pose_landmarker_lite.task'
 
 let loading = null
 
 async function createLandmarker(delegate) {
-  const vision = await FilesetResolver.forVisionTasks(WASM_URL)
-  return PoseLandmarker.createFromOptions(vision, {
-    baseOptions: { modelAssetPath: MODEL_URL, delegate },
-    runningMode: 'VIDEO',
-    numPoses: 1,
-  })
+  return PoseLandmarker.createFromOptions(
+    { wasmLoaderPath, wasmBinaryPath },
+    {
+      baseOptions: { modelAssetPath: MODEL_URL, delegate },
+      runningMode: 'VIDEO',
+      numPoses: 1,
+    },
+  )
+}
+
+async function testRun(landmarker) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 64
+  canvas.height = 64
+  landmarker.detectForVideo(canvas, performance.now())
+  return landmarker
 }
 
 export function loadPoseModel() {
   if (!loading) {
-    loading = createLandmarker('GPU').catch(() => createLandmarker('CPU'))
+    loading = createLandmarker('GPU')
+      .then(testRun)
+      .catch(() => createLandmarker('CPU'))
     loading.catch(() => {
       loading = null
     })

@@ -8,14 +8,13 @@ import { useProfile } from '../context/ProfileContext.jsx'
 import AppLayout from '../layouts/AppLayout.jsx'
 import { loadPoseModel } from '../lib/pose.js'
 import { saveWorkout } from '../lib/workouts.js'
-import { RepCounter, isVisible, readSides, smoothPoints, toSquarePoints } from '../utils/reps.js'
+import { RepCounter, readSides, smoothPoints, toSquarePoints } from '../utils/reps.js'
 import { getTarget } from '../utils/workouts.js'
 
 const MESSAGES = {
+  camera: 'Starting the camera...',
   loading: 'Loading the AI model...',
-  position: 'Step back until your whole body is in the frame',
   good: 'Good rep',
-  hidden: 'Show your full body',
 }
 
 function speak(text) {
@@ -24,23 +23,37 @@ function speak(text) {
   window.speechSynthesis.speak(new SpeechSynthesisUtterance(text))
 }
 
-function drawBody(canvas, view, bones, aspect) {
+async function openCamera() {
+  const portrait = window.innerHeight > window.innerWidth
+  const size = portrait
+    ? { width: { ideal: 720 }, height: { ideal: 1280 } }
+    : { width: { ideal: 1280 }, height: { ideal: 720 } }
+  try {
+    return await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', ...size }, audio: false })
+  } catch (err) {
+    if (err.name === 'NotAllowedError') throw err
+    return navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+  }
+}
+
+function drawBody(canvas, view, bones, aspect, minVisibility) {
   const context = canvas.getContext('2d')
   context.clearRect(0, 0, canvas.width, canvas.height)
   if (!view) return
 
   const toPixel = (point) => [(point.x / aspect) * canvas.width, point.y * canvas.height]
+  const seen = (...points) => points.every((point) => point.visibility > minVisibility)
   for (const joints of [view.left, view.right]) {
-    if (joints) drawSide(context, joints, bones, toPixel)
+    if (joints) drawSide(context, joints, bones, toPixel, seen)
   }
 }
 
-function drawSide(context, joints, bones, toPixel) {
+function drawSide(context, joints, bones, toPixel, seen) {
   context.strokeStyle = '#c6ff3d'
   context.lineWidth = 6
   context.lineCap = 'round'
   bones.forEach(([from, to]) => {
-    if (!isVisible(joints[from], joints[to])) return
+    if (!seen(joints[from], joints[to])) return
     context.beginPath()
     context.moveTo(...toPixel(joints[from]))
     context.lineTo(...toPixel(joints[to]))
@@ -49,7 +62,7 @@ function drawSide(context, joints, bones, toPixel) {
 
   context.fillStyle = '#ffffff'
   Object.values(joints).forEach((point) => {
-    if (!isVisible(point)) return
+    if (!seen(point)) return
     context.beginPath()
     context.arc(...toPixel(point), 7, 0, Math.PI * 2)
     context.fill()
@@ -72,10 +85,11 @@ export default function AiSession() {
   const [phase, setPhase] = useState('loading')
   const [ratio, setRatio] = useState(16 / 9)
   const [countdown, setCountdown] = useState(3)
-  const [message, setMessage] = useState(MESSAGES.loading)
+  const [message, setMessage] = useState(MESSAGES.camera)
   const [reps, setReps] = useState(0)
   const [noReps, setNoReps] = useState(0)
   const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
   const [saveError, setSaveError] = useState('')
 
   const target = exercise ? getTarget(exercise, goal, level).reps : 0
@@ -101,16 +115,22 @@ export default function AiSession() {
       const canvas = canvasRef.current
       if (!video || !canvas) return
 
-      if (video.currentTime !== lastTime) {
+      if (video.videoWidth > 0 && video.currentTime !== lastTime) {
         lastTime = video.currentTime
         const result = landmarker.detectForVideo(video, performance.now())
         const raw = result.landmarks[0]
         const aspect = video.videoWidth / video.videoHeight
+        if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+          canvas.width = video.videoWidth
+          canvas.height = video.videoHeight
+          setRatio(aspect)
+        }
         points = raw ? smoothPoints(points, toSquarePoints(raw, aspect)) : null
 
-        const view = points ? readSides(points, rules.sides, rules.required) : null
+        const minVisibility = rules.minVisibility ?? 0.5
+        const view = points ? readSides(points, rules.sides, rules.required, minVisibility) : null
         const reading = view ? rules.measure(view, points) : null
-        drawBody(canvas, view, rules.bones, aspect)
+        drawBody(canvas, view, rules.bones, aspect, minVisibility)
 
         if (phaseRef.current === 'position' && reading) {
           changePhase('countdown')
@@ -118,7 +138,7 @@ export default function AiSession() {
 
         if (phaseRef.current === 'live') {
           if (!reading) {
-            setMessage(MESSAGES.hidden)
+            setMessage(rules.hidden)
           } else {
             const event = counterRef.current.update(reading)
             if (event) {
@@ -137,32 +157,31 @@ export default function AiSession() {
 
     async function start() {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: 1280, height: 720 },
-          audio: false,
-        })
-        const landmarker = await loadPoseModel()
+        stream = await openCamera()
         if (stopped) return
-
         const video = videoRef.current
         video.srcObject = stream
         await video.play()
-        canvasRef.current.width = video.videoWidth
-        canvasRef.current.height = video.videoHeight
         setRatio(video.videoWidth / video.videoHeight)
-
-        changePhase('position')
-        setMessage(MESSAGES.position)
-        handleFrame(landmarker)
       } catch (err) {
         if (stopped) return
-        if (err.name === 'NotAllowedError') {
-          setError('Camera access was blocked. Allow the camera in your browser settings and try again.')
-        } else if (err.name === 'NotFoundError' || err.name === 'NotReadableError') {
-          setError('Could not start the camera. Check that no other app is using it.')
-        } else {
-          setError('Could not load the AI model. Check your internet and try again.')
-        }
+        setError(
+          err.name === 'NotAllowedError'
+            ? 'Camera access was blocked. Allow the camera in your browser settings and try again.'
+            : 'Could not start the camera. Check that no other app is using it.',
+        )
+        return
+      }
+
+      setMessage(MESSAGES.loading)
+      try {
+        const landmarker = await loadPoseModel()
+        if (stopped) return
+        changePhase('position')
+        setMessage(rules.hidden)
+        handleFrame(landmarker)
+      } catch {
+        if (!stopped) setError('Could not load the AI model. Check your internet and try again.')
       }
     }
 
@@ -174,7 +193,14 @@ export default function AiSession() {
       stream?.getTracks().forEach((track) => track.stop())
       window.speechSynthesis?.cancel()
     }
-  }, [exerciseId])
+  }, [exerciseId, attempt])
+
+  function retry() {
+    setError('')
+    setMessage(MESSAGES.camera)
+    changePhase('loading')
+    setAttempt((value) => value + 1)
+  }
 
   useEffect(() => {
     if (phase !== 'countdown') return
@@ -291,8 +317,15 @@ export default function AiSession() {
             <canvas ref={canvasRef} className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
 
             {error && (
-              <div className="absolute inset-0 flex items-center justify-center bg-ink/90 p-6 text-center text-sm text-danger">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-ink/90 p-6 text-center text-sm text-danger">
                 {error}
+                <button
+                  type="button"
+                  onClick={retry}
+                  className="h-11 rounded-full bg-volt px-6 text-sm font-semibold text-ink"
+                >
+                  Try again
+                </button>
               </div>
             )}
 
