@@ -25,15 +25,21 @@ function speak(text) {
 
 async function openCamera() {
   const portrait = window.innerHeight > window.innerWidth
-  const size = portrait
-    ? { width: { ideal: 480 }, height: { ideal: 640 } }
-    : { width: { ideal: 640 }, height: { ideal: 480 } }
-  let stream
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', ...size }, audio: false })
-  } catch (err) {
-    if (err.name === 'NotAllowedError') throw err
-    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+  const options = portrait
+    ? [
+        { facingMode: 'user', aspectRatio: { exact: 3 / 4 }, height: { ideal: 640 }, resizeMode: 'none' },
+        { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 640 } },
+      ]
+    : [{ facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }]
+
+  let stream = null
+  for (const video of [...options, true]) {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video, audio: false })
+      break
+    } catch (err) {
+      if (err.name === 'NotAllowedError' || video === true) throw err
+    }
   }
   await zoomOut(stream)
   return stream
@@ -330,8 +336,16 @@ export default function AiSession() {
             }`}
             style={{ '--ratio': ratio }}
           >
-            <video ref={videoRef} muted playsInline className="h-full w-full -scale-x-100 object-contain" />
-            <canvas ref={canvasRef} className="absolute inset-0 h-full w-full -scale-x-100 object-contain" />
+            <video
+              ref={videoRef}
+              muted
+              playsInline
+              className="h-full w-full -scale-x-100 object-cover lg:object-contain"
+            />
+            <canvas
+              ref={canvasRef}
+              className="absolute inset-0 h-full w-full -scale-x-100 object-cover lg:object-contain"
+            />
 
             {isLive && (
               <div className="absolute inset-x-3 top-3 flex items-center gap-2 lg:hidden">
