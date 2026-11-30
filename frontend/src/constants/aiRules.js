@@ -9,12 +9,19 @@ const ARM_BONES = [
   ['elbow', 'wrist'],
 ]
 
+const BODY = {
+  left: { shoulder: 11, elbow: 13, wrist: 15, hip: 23, knee: 25, ankle: 27 },
+  right: { shoulder: 12, elbow: 14, wrist: 16, hip: 24, knee: 26, ankle: 28 },
+}
+const BODY_BONES = [...ARM_BONES, ['shoulder', 'hip'], ['hip', 'knee'], ['knee', 'ankle']]
+
 function visibleSides(view) {
   return [view.left, view.right].filter(Boolean)
 }
 
-function average(values) {
-  return values.reduce((sum, value) => sum + value, 0) / values.length
+function clearest(arms) {
+  const score = (arm) => arm.shoulder.visibility + arm.elbow.visibility + (arm.wrist?.visibility ?? 0)
+  return arms.reduce((best, arm) => (score(arm) > score(best) ? arm : best))
 }
 
 function elbowAngle(arm) {
@@ -33,7 +40,7 @@ function shoulderWidth(points) {
 function areElbowsOut(arms, points) {
   const width = shoulderWidth(points)
   if (!width) return false
-  return arms.some((arm) => Math.abs(arm.elbow.x - arm.shoulder.x) > width * 0.5)
+  return arms.some((arm) => Math.abs(arm.elbow.x - arm.shoulder.x) > width * 0.9)
 }
 
 function areKneesIn(points) {
@@ -93,7 +100,7 @@ export const AI_RULES = {
       const arms = visibleSides(view)
       if (arms.length === 0) return null
       return {
-        angle: average(arms.map(elbowAngle)),
+        angle: elbowAngle(clearest(arms)),
         fault: areElbowsOut(arms, points) ? 'elbows' : null,
       }
     },
@@ -112,9 +119,10 @@ export const AI_RULES = {
     measure: (view) => {
       const arms = visibleSides(view)
       if (arms.length === 0) return null
+      const arm = clearest(arms)
       return {
-        angle: average(arms.map(elbowAngle)),
-        reset: arms.every((arm) => arm.wrist.y > arm.elbow.y),
+        angle: elbowAngle(arm),
+        reset: arm.wrist.y > arm.elbow.y,
       }
     },
     messages: {
@@ -125,15 +133,15 @@ export const AI_RULES = {
   'lateral-raise': {
     sides: ARMS,
     bones: ARM_BONES,
-    rest: 30,
-    target: 75,
-    start: 50,
+    rest: 25,
+    target: 65,
+    start: 45,
     measure: (view) => {
       const arms = visibleSides(view)
       if (arms.length === 0) return null
       const angles = arms.map(armRaise)
       return {
-        angle: average(angles),
+        angle: armRaise(clearest(arms)),
         fault: angles.length === 2 && Math.abs(angles[0] - angles[1]) > 25 ? 'uneven' : null,
       }
     },
@@ -144,16 +152,17 @@ export const AI_RULES = {
   },
 
   'jumping-jacks': {
-    sides: ARMS,
-    bones: ARM_BONES,
+    sides: BODY,
+    required: ['shoulder', 'elbow'],
+    bones: BODY_BONES,
     rest: 40,
-    target: 140,
-    start: 80,
+    target: 105,
+    start: 70,
     measure: (view, points) => {
       const arms = visibleSides(view)
       if (arms.length === 0) return null
-      const angle = average(arms.map(armRaise))
-      return { angle, fault: angle > 140 && !areLegsOpen(points) ? 'legs' : null }
+      const angle = armRaise(clearest(arms))
+      return { angle, fault: angle > 105 && !areLegsOpen(points) ? 'legs' : null }
     },
     messages: {
       shallow: 'Bring your arms all the way up',

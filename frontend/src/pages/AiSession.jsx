@@ -8,7 +8,7 @@ import { useProfile } from '../context/ProfileContext.jsx'
 import AppLayout from '../layouts/AppLayout.jsx'
 import { loadPoseModel } from '../lib/pose.js'
 import { saveWorkout } from '../lib/workouts.js'
-import { RepCounter, readSides, smoothPoints, toSquarePoints } from '../utils/reps.js'
+import { RepCounter, isVisible, readSides, smoothPoints, toSquarePoints } from '../utils/reps.js'
 import { getTarget } from '../utils/workouts.js'
 
 const MESSAGES = {
@@ -40,6 +40,7 @@ function drawSide(context, joints, bones, toPixel) {
   context.lineWidth = 6
   context.lineCap = 'round'
   bones.forEach(([from, to]) => {
+    if (!isVisible(joints[from], joints[to])) return
     context.beginPath()
     context.moveTo(...toPixel(joints[from]))
     context.lineTo(...toPixel(joints[to]))
@@ -48,6 +49,7 @@ function drawSide(context, joints, bones, toPixel) {
 
   context.fillStyle = '#ffffff'
   Object.values(joints).forEach((point) => {
+    if (!isVisible(point)) return
     context.beginPath()
     context.arc(...toPixel(point), 7, 0, Math.PI * 2)
     context.fill()
@@ -106,7 +108,7 @@ export default function AiSession() {
         const aspect = video.videoWidth / video.videoHeight
         points = raw ? smoothPoints(points, toSquarePoints(raw, aspect)) : null
 
-        const view = points ? readSides(points, rules.sides) : null
+        const view = points ? readSides(points, rules.sides, rules.required) : null
         const reading = view ? rules.measure(view, points) : null
         drawBody(canvas, view, rules.bones, aspect)
 
