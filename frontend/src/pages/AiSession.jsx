@@ -26,13 +26,27 @@ function speak(text) {
 async function openCamera() {
   const portrait = window.innerHeight > window.innerWidth
   const size = portrait
-    ? { width: { ideal: 720 }, height: { ideal: 1280 } }
-    : { width: { ideal: 1280 }, height: { ideal: 720 } }
+    ? { width: { ideal: 480 }, height: { ideal: 640 } }
+    : { width: { ideal: 640 }, height: { ideal: 480 } }
+  let stream
   try {
-    return await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', ...size }, audio: false })
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', ...size }, audio: false })
   } catch (err) {
     if (err.name === 'NotAllowedError') throw err
-    return navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+  }
+  await zoomOut(stream)
+  return stream
+}
+
+async function zoomOut(stream) {
+  const track = stream.getVideoTracks()[0]
+  const zoom = track.getCapabilities?.().zoom
+  if (!zoom) return
+  try {
+    await track.applyConstraints({ advanced: [{ zoom: zoom.min }] })
+  } catch {
+    // Some phones do not allow changing the zoom.
   }
 }
 
@@ -316,8 +330,8 @@ export default function AiSession() {
             }`}
             style={{ '--ratio': ratio }}
           >
-            <video ref={videoRef} muted playsInline className="h-full w-full -scale-x-100 object-cover" />
-            <canvas ref={canvasRef} className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
+            <video ref={videoRef} muted playsInline className="h-full w-full -scale-x-100 object-contain" />
+            <canvas ref={canvasRef} className="absolute inset-0 h-full w-full -scale-x-100 object-contain" />
 
             {isLive && (
               <div className="absolute inset-x-3 top-3 flex items-center gap-2 lg:hidden">
