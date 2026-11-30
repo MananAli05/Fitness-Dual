@@ -1,8 +1,7 @@
 import { PoseLandmarker } from '@mediapipe/tasks-vision'
 import wasmLoaderPath from '@mediapipe/tasks-vision/vision_wasm_internal.js?url'
 import wasmBinaryPath from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url'
-
-const MODEL_URL = '/pose_landmarker_lite.task'
+import MODEL_URL from '../assets/models/pose_landmarker_lite.task?url'
 
 let loading = null
 

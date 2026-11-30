@@ -1,4 +1,5 @@
 import { BrowserRouter } from 'react-router-dom'
+import OfflineNotice from './components/common/OfflineNotice.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { NotificationProvider } from './context/NotificationContext.jsx'
 import { ProfileProvider } from './context/ProfileContext.jsx'
@@ -13,6 +14,7 @@ export default function App() {
           <NotificationProvider>
             <WorkoutProvider>
               <AppRoutes />
+              <OfflineNotice />
             </WorkoutProvider>
           </NotificationProvider>
         </ProfileProvider>

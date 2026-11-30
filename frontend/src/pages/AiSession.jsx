@@ -136,7 +136,7 @@ export default function AiSession() {
           changePhase('countdown')
         }
 
-        if (phaseRef.current === 'live') {
+        if (phaseRef.current === 'live' && navigator.onLine) {
           if (!reading) {
             setMessage(rules.hidden)
           } else {
@@ -226,6 +226,7 @@ export default function AiSession() {
   }, [phase])
 
   async function finish() {
+    if (!navigator.onLine) return
     changePhase('saving')
     videoRef.current?.srcObject?.getTracks().forEach((track) => track.stop())
 
@@ -294,7 +295,7 @@ export default function AiSession() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-8 lg:py-8">
+      <div className="mx-auto max-w-[1400px] px-4 py-4 sm:px-8 lg:py-8">
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold tracking-wider text-volt uppercase">AI Coach</p>
@@ -308,13 +309,27 @@ export default function AiSession() {
           </Link>
         </div>
 
-        <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div
-            className="relative mx-auto w-full overflow-hidden rounded-3xl bg-charcoal"
-            style={{ aspectRatio: ratio, maxWidth: ratio < 1 ? 480 : undefined }}
+            className={`relative mx-auto h-[calc(100dvh-14rem)] w-full overflow-hidden rounded-3xl bg-charcoal lg:aspect-(--ratio) lg:h-auto ${
+              ratio < 1 ? 'lg:max-w-[480px]' : ''
+            }`}
+            style={{ '--ratio': ratio }}
           >
             <video ref={videoRef} muted playsInline className="h-full w-full -scale-x-100 object-cover" />
             <canvas ref={canvasRef} className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
+
+            {isLive && (
+              <div className="absolute inset-x-3 top-3 flex items-center gap-2 lg:hidden">
+                <span className="rounded-full bg-ink/80 px-4 py-2 text-xl font-semibold text-volt tabular-nums backdrop-blur">
+                  {reps}
+                  <span className="text-sm text-mute"> / {target}</span>
+                </span>
+                <span className="min-w-0 flex-1 truncate rounded-full bg-ink/80 px-4 py-2.5 text-center text-sm font-semibold text-paper backdrop-blur">
+                  {message}
+                </span>
+              </div>
+            )}
 
             {error && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-ink/90 p-6 text-center text-sm text-danger">
