@@ -25,12 +25,11 @@ function speak(text) {
 
 async function openCamera() {
   const portrait = window.innerHeight > window.innerWidth
-  const options = portrait
-    ? [
-        { facingMode: 'user', aspectRatio: { exact: 3 / 4 }, height: { ideal: 640 }, resizeMode: 'none' },
-        { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 640 } },
-      ]
-    : [{ facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }]
+  const options = [
+    portrait
+      ? { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 1280 } }
+      : { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+  ]
 
   let stream = null
   for (const video of [...options, true]) {
@@ -331,21 +330,13 @@ export default function AiSession() {
 
         <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div
-            className={`relative mx-auto h-[calc(100dvh-14rem)] w-full overflow-hidden rounded-3xl bg-charcoal lg:aspect-(--ratio) lg:h-auto ${
-              ratio < 1 ? 'lg:max-w-[480px]' : ''
+            className={`relative mx-auto w-full overflow-hidden rounded-3xl bg-charcoal lg:aspect-(--ratio) lg:h-auto ${
+              ratio < 1 ? 'h-[calc(100dvh-14rem)] lg:max-w-[480px]' : 'aspect-(--ratio)'
             }`}
             style={{ '--ratio': ratio }}
           >
-            <video
-              ref={videoRef}
-              muted
-              playsInline
-              className="h-full w-full -scale-x-100 object-cover lg:object-contain"
-            />
-            <canvas
-              ref={canvasRef}
-              className="absolute inset-0 h-full w-full -scale-x-100 object-cover lg:object-contain"
-            />
+            <video ref={videoRef} muted playsInline className="h-full w-full -scale-x-100 object-contain" />
+            <canvas ref={canvasRef} className="absolute inset-0 h-full w-full -scale-x-100 object-contain" />
 
             {isLive && (
               <div className="absolute inset-x-3 top-3 flex items-center gap-2 lg:hidden">
