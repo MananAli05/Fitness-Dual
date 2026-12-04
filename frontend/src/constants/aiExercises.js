@@ -3,11 +3,13 @@ import jumpingJacksImage from '../assets/images/ai/jumping-jacks.webp'
 import lateralRaiseImage from '../assets/images/ai/lateral-raise.webp'
 import shoulderPressImage from '../assets/images/ai/shoulder-press.webp'
 import squatImage from '../assets/images/ai/squat.webp'
+import tricepImage from '../assets/exercises/overhead-tricep-extension.webp'
 import bicepCurlVideo from '../assets/videos/ai/bicep-curl.mp4'
 import jumpingJacksVideo from '../assets/videos/ai/jumping-jacks.mp4'
 import lateralRaiseVideo from '../assets/videos/ai/lateral-raise.mp4'
 import shoulderPressVideo from '../assets/videos/ai/shoulder-press.mp4'
 import squatVideo from '../assets/videos/ai/squat.mp4'
+import tricepVideo from '../assets/videos/ai/overhead-tricep-extension.mp4'
 
 export const AI_EXERCISES = [
   {
@@ -15,7 +17,11 @@ export const AI_EXERCISES = [
     image: squatImage,
     video: squatVideo,
     checks: 'How low you go and if your knees cave in',
-    steps: ['Feet shoulder width apart', 'Sit back until thighs are level with the floor', 'Keep your chest up and push back up'],
+    steps: [
+      'Feet shoulder width apart',
+      'Sit back until thighs are level with the floor',
+      'Keep your chest up and push back up',
+    ],
   },
   {
     id: 'bicep-curl',
@@ -29,7 +35,11 @@ export const AI_EXERCISES = [
     image: shoulderPressImage,
     video: shoulderPressVideo,
     checks: 'Arms fully straight at the top',
-    steps: ['Start with weights at shoulder height', 'Press straight up until arms are straight', 'Lower slowly back to your shoulders'],
+    steps: [
+      'Start with weights at shoulder height',
+      'Press straight up until arms are straight',
+      'Lower slowly back to your shoulders',
+    ],
   },
   {
     id: 'lateral-raise',
@@ -43,6 +53,21 @@ export const AI_EXERCISES = [
     image: jumpingJacksImage,
     video: jumpingJacksVideo,
     checks: 'Arms and legs opening together',
-    steps: ['Stand tall, feet together', 'Jump feet out and raise arms overhead', 'Jump back to the start, keep a steady pace'],
+    steps: [
+      'Stand tall, feet together',
+      'Jump feet out and raise arms overhead',
+      'Jump back to the start, keep a steady pace',
+    ],
+  },
+  {
+    id: 'overhead-tricep-extension',
+    image: tricepImage,
+    video: tricepVideo,
+    checks: 'Full stretch and lockout, elbows staying close to your head',
+    steps: [
+      'Hold one dumbbell straight above your head',
+      'Bend your elbows to lower it behind your head',
+      'Straighten your arms fully to lift it back up',
+    ],
   },
 ]

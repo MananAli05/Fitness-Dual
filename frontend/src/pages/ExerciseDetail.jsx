@@ -3,7 +3,7 @@ import Card from '../components/common/Card.jsx'
 import PageHeader from '../components/common/PageHeader.jsx'
 import PillButton from '../components/common/PillButton.jsx'
 import StatTile from '../components/common/StatTile.jsx'
-import { findExercise, GOAL_TRAINING } from '../constants/exercises.js'
+import { findExercise, getExerciseImage, GOAL_TRAINING } from '../constants/exercises.js'
 import { useProfile } from '../context/ProfileContext.jsx'
 import { useWorkout } from '../context/WorkoutContext.jsx'
 import AppLayout from '../layouts/AppLayout.jsx'
@@ -15,6 +15,7 @@ export default function ExerciseDetail() {
   const { goal, level } = useProfile()
   const { activeWorkout, startWorkout, addExercise } = useWorkout()
   const exercise = findExercise(exerciseId)
+  const image = getExerciseImage(exerciseId)
 
   if (!exercise) return <Navigate to="/workouts" replace />
 
@@ -47,7 +48,20 @@ export default function ExerciseDetail() {
           </PageHeader>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {image && (
+          <figure className="mt-8 overflow-hidden rounded-3xl border border-white/6 bg-white">
+            <img
+              src={image}
+              alt={`${exercise.name}: start and end position`}
+              className="mx-auto max-h-80 w-full object-contain"
+            />
+            <figcaption className="bg-charcoal px-5 py-3 text-xs text-mute">
+              Start position on the left, end position on the right
+            </figcaption>
+          </figure>
+        )}
+
+        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {details.map((detail) => (
             <StatTile key={detail.label} label={detail.label} value={detail.value} />
           ))}
@@ -58,7 +72,9 @@ export default function ExerciseDetail() {
             <ol className="space-y-4">
               {exercise.instructions.map((step, index) => (
                 <li key={step} className="flex gap-4">
-                  <span className="w-6 shrink-0 text-sm text-volt tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="w-6 shrink-0 text-sm text-volt tabular-nums">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
                   <span className="text-sm text-soft">{step}</span>
                 </li>
               ))}

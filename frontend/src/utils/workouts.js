@@ -1,5 +1,5 @@
 import { findExercise } from '../constants/exercises.js'
-import { BEGINNER_SWAPS, LEVEL_SET_CHANGE, MINUTES_PER_SET, WEEKLY_PLANS } from '../constants/plans.js'
+import { LEVEL_SET_CHANGE, LEVEL_SWAPS, MINUTES_PER_SET, WEEKLY_PLANS } from '../constants/plans.js'
 import { daysAgo, startOfWeek, toDateKey, weeksBetween } from './dates.js'
 
 export function getTarget(exercise, goal, level) {
@@ -14,8 +14,8 @@ export function formatTarget(exercise, goal, level) {
 }
 
 function getPlanExerciseIds(exerciseIds, level) {
-  const ids = level === 'beginner' ? exerciseIds.map((id) => BEGINNER_SWAPS[id] ?? id) : exerciseIds
-  return [...new Set(ids)]
+  const swaps = LEVEL_SWAPS[level] ?? {}
+  return [...new Set(exerciseIds.map((id) => swaps[id] ?? id))]
 }
 
 export function getTodaysPlan(goal, level, date = new Date()) {

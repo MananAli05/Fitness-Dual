@@ -1,11 +1,18 @@
 import { motion } from 'framer-motion'
 import { EASE_OUT } from '../../constants/animation.js'
+import { getBmiCategory } from '../../utils/targets.js'
 
 export default function TargetCards({ targets }) {
+  const bmiCategory = getBmiCategory(targets?.bmi)
   const cards = [
     { label: 'Protein', value: targets?.protein, unit: 'g / day' },
     { label: 'Water', value: targets?.water, unit: 'glasses / day' },
-    { label: 'BMI', value: targets?.bmi, unit: 'body mass index' },
+    {
+      label: 'BMI',
+      value: targets?.bmi,
+      unit: bmiCategory ? bmiCategory.label : 'body mass index',
+      unitColor: bmiCategory ? `font-semibold ${bmiCategory.color}` : undefined,
+    },
   ]
 
   return (
@@ -27,7 +34,7 @@ export default function TargetCards({ targets }) {
         <div key={card.label} className="rounded-3xl border border-white/6 bg-charcoal p-4 sm:p-5">
           <p className="text-[11px] tracking-[0.14em] text-mute uppercase">{card.label}</p>
           <p className="mt-3 text-2xl font-semibold tracking-[-0.04em] tabular-nums sm:text-4xl">{card.value ?? '-'}</p>
-          <p className="text-xs text-mute">{card.unit}</p>
+          <p className={`text-xs ${card.unitColor ?? 'text-mute'}`}>{card.unit}</p>
         </div>
       ))}
     </motion.div>

@@ -1,4 +1,5 @@
 import { GOALS } from '../../constants/profile.js'
+import { getBmiCategory } from '../../utils/targets.js'
 
 export default function PlanSummary({ targets, answers }) {
   const isCut = answers.goal === 'cut'
@@ -41,7 +42,8 @@ export default function PlanSummary({ targets, answers }) {
       </div>
 
       <p className="mt-4 text-xs text-mute">
-        BMI {targets.bmi}. These are estimates. Adjust them with your coach or doctor if needed.
+        BMI {targets.bmi} ({getBmiCategory(targets.bmi)?.label}). These are estimates. Adjust them with your coach or
+        doctor if needed.
       </p>
     </div>
   )

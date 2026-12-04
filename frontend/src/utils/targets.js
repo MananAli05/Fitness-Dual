@@ -37,3 +37,12 @@ export function calculateTargets(profile) {
     bmi: Math.round(bmi * 10) / 10,
   }
 }
+
+// WHO adult BMI ranges.
+export function getBmiCategory(bmi) {
+  if (!bmi) return null
+  if (bmi < 18.5) return { label: 'Underweight', color: 'text-teal' }
+  if (bmi < 25) return { label: 'Normal', color: 'text-volt' }
+  if (bmi < 30) return { label: 'Overweight', color: 'text-amber-400' }
+  return { label: 'Obese', color: 'text-danger' }
+}

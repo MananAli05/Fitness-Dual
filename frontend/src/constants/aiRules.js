@@ -157,6 +157,29 @@ export const AI_RULES = {
     },
   },
 
+  'overhead-tricep-extension': {
+    sides: ARMS,
+    bones: ARM_BONES,
+    hidden: 'Step back so both arms are in the frame',
+    rest: 130,
+    target: 85,
+    start: 110,
+    measure: (view, points) => {
+      const arms = visibleSides(view)
+      if (arms.length === 0) return null
+      const arm = clearest(arms)
+      return {
+        angle: elbowAngle(arm),
+        fault: areElbowsOut(arms, points) ? 'elbows' : null,
+        reset: arm.elbow.y > arm.shoulder.y,
+      }
+    },
+    messages: {
+      shallow: 'Lower the weight further behind your head',
+      elbows: 'Keep your elbows close to your head',
+    },
+  },
+
   'jumping-jacks': {
     sides: BODY,
     required: ['shoulder', 'elbow'],
