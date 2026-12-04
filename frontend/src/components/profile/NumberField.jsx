@@ -1,7 +1,18 @@
 import { NUMBER_FIELDS } from '../../constants/profile.js'
+import HeightInput from '../common/HeightInput.jsx'
 
 export default function NumberField({ id, value, onChange, error }) {
   const field = NUMBER_FIELDS[id]
+
+  if (id === 'height_cm') {
+    return (
+      <div>
+        <p className="mb-2 block text-[11px] font-medium tracking-[0.14em] text-mute uppercase">{field.label}</p>
+        <HeightInput id={id} value={value} onChange={onChange} />
+        {error && <p className="mt-1.5 text-xs text-danger">{error}</p>}
+      </div>
+    )
+  }
 
   return (
     <div>

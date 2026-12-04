@@ -8,17 +8,34 @@ import PrimaryButton from '../components/common/PrimaryButton.jsx'
 import PlanSummary from '../components/onboarding/PlanSummary.jsx'
 import { EASE_IN_OUT } from '../constants/animation.js'
 import { ACTIVITY_LEVELS, FITNESS_LEVELS, GENDERS, GOALS, NUMBER_FIELDS } from '../constants/profile.js'
+import HeightInput from '../components/common/HeightInput.jsx'
 import { useProfile } from '../context/ProfileContext.jsx'
 import { calculateTargets } from '../utils/targets.js'
 import { getNumberError } from '../utils/validation.js'
 
 const STEPS = [
-  { key: 'gender', question: 'What’s your gender?', subtitle: 'Used only to calculate your calorie needs.', options: GENDERS, columns: 3 },
+  {
+    key: 'gender',
+    question: 'What’s your gender?',
+    subtitle: 'Used only to calculate your calorie needs.',
+    options: GENDERS,
+    columns: 3,
+  },
   { key: 'age', question: 'How old are you?', subtitle: 'Your metabolism changes with age.' },
-  { key: 'height_cm', question: 'How tall are you?', subtitle: 'In centimetres.' },
+  { key: 'height_cm', question: 'How tall are you?', subtitle: 'In feet and inches, or centimetres if you know it.' },
   { key: 'weight_kg', question: 'What’s your weight?', subtitle: 'In kilograms. You can update it any time.' },
-  { key: 'activity_level', question: 'How active is your day?', subtitle: 'Outside of your workouts.', options: ACTIVITY_LEVELS },
-  { key: 'fitness_level', question: 'Your training experience?', subtitle: 'So we pick the right exercises and volume.', options: FITNESS_LEVELS },
+  {
+    key: 'activity_level',
+    question: 'How active is your day?',
+    subtitle: 'Outside of your workouts.',
+    options: ACTIVITY_LEVELS,
+  },
+  {
+    key: 'fitness_level',
+    question: 'Your training experience?',
+    subtitle: 'So we pick the right exercises and volume.',
+    options: FITNESS_LEVELS,
+  },
   { key: 'goal', question: 'Pick your phase.', subtitle: 'You can switch phases later.', options: GOALS, columns: 2 },
 ]
 
@@ -139,7 +156,14 @@ export default function Onboarding() {
                   <p className="mt-3 text-soft">{currentStep.subtitle}</p>
 
                   <div className="mt-10">
-                    {numberField ? (
+                    {currentStep.key === 'height_cm' ? (
+                      <HeightInput
+                        large
+                        autoFocus
+                        value={answers.height_cm}
+                        onChange={(value) => handleAnswer('height_cm', value)}
+                      />
+                    ) : numberField ? (
                       <label className="flex items-baseline gap-3 border-b border-line pb-3 focus-within:border-teal">
                         <input
                           autoFocus
