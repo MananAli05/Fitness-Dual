@@ -5,6 +5,7 @@
 
   --color-ink: #0b0d0f;
   --color-charcoal: #16191d;
+  --color-base: #0b0d0f;
   --color-volt: #c6ff3d;
   --color-volt-hi: #d6ff6e;
   --color-teal: #2ee6d6;
@@ -33,6 +34,42 @@ body,
   html {
     font-size: 87.5%;
   }
+}
+
+/*
+  Light theme for the signed-in app. Login, splash and onboarding keep their dark design.
+  Ink stays dark because it is also used for text and buttons on lime.
+*/
+html.light .app-shell {
+  color-scheme: light;
+  color: var(--color-paper);
+  --color-base: #f3f4f1;
+  --color-charcoal: #ffffff;
+  --color-paper: #15181b;
+  --color-soft: #3f444a;
+  --color-mute: #6b7076;
+  --color-line: rgb(0 0 0 / 0.1);
+  --color-white: #000000;
+}
+
+html.light .app-shell .text-volt {
+  color: #4d7000;
+}
+
+html.light .app-shell .text-white {
+  color: #ffffff;
+}
+
+/* Dark elements (camera overlays, buttons on lime) keep light text. */
+html.light .app-shell [class*='bg-ink'].text-paper,
+html.light .app-shell [class*='bg-ink'] .text-paper {
+  color: #f2f2f0;
+}
+
+html.light .app-shell [class*='bg-ink'].text-volt,
+html.light .app-shell [class*='bg-ink'] .text-volt,
+html.light .app-shell .bg-volt.text-volt {
+  color: #c6ff3d;
 }
 
 body {

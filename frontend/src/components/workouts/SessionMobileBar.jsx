@@ -5,7 +5,7 @@ export default function SessionMobileBar({ workout, saving, onFinish }) {
   const doneCount = allSets.filter((set) => set.done).length
 
   return (
-    <div className="flex items-center gap-4 border-t border-white/8 bg-ink/95 px-4 py-3 backdrop-blur">
+    <div className="flex items-center gap-4 border-t border-white/8 bg-base/95 px-4 py-3 backdrop-blur">
       <div className="min-w-0 flex-1">
         <p className="text-xl leading-none font-semibold tracking-tight">
           <SessionTimer startedAt={workout.startedAt} />

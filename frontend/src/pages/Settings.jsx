@@ -7,6 +7,7 @@ import NotificationSettingsCard from '../components/settings/NotificationSetting
 import PasswordCard from '../components/settings/PasswordCard.jsx'
 import PhaseSettingsCard from '../components/settings/PhaseSettingsCard.jsx'
 import SettingsSection from '../components/settings/SettingsSection.jsx'
+import ThemeCard from '../components/settings/ThemeCard.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useProfile } from '../context/ProfileContext.jsx'
 import AppLayout from '../layouts/AppLayout.jsx'
@@ -38,6 +39,7 @@ export default function Settings() {
           </Card>
 
           <NameCard />
+          <ThemeCard />
           <NotificationSettingsCard />
           <PhaseSettingsCard />
           <PasswordCard />

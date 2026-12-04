@@ -15,7 +15,7 @@ export default function ToggleRow({ id, label, hint, checked, disabled, onChange
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={`relative h-7 w-12 shrink-0 rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ${
-          checked ? 'border-volt bg-volt' : 'border-line bg-ink'
+          checked ? 'border-volt bg-volt' : 'border-line bg-base'
         }`}
       >
         <span

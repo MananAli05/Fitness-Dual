@@ -98,7 +98,7 @@ export default function AppLayout({ children, mobileBar }) {
   const getBadge = (to) => (to === '/notifications' ? unreadCount : 0)
 
   return (
-    <div className="min-h-dvh bg-ink lg:grid lg:grid-cols-[248px_1fr]">
+    <div className="app-shell min-h-dvh bg-base lg:grid lg:grid-cols-[248px_1fr]">
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-white/6 bg-charcoal/60 p-5 lg:flex">
         <div className="px-2 pt-1 pb-8">
           <Logo size={30} />

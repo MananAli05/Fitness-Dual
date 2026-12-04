@@ -12,7 +12,7 @@ function SetInput({ label, value, onChange, step = 1 }) {
       value={value}
       onChange={(e) => onChange(e.target.value)}
       aria-label={label}
-      className="h-10 w-full min-w-0 [appearance:textfield] rounded-lg border border-line bg-ink px-3 text-center text-base text-paper tabular-nums outline-none focus:border-teal [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+      className="h-10 w-full min-w-0 [appearance:textfield] rounded-lg border border-line bg-base px-3 text-center text-base text-paper tabular-nums outline-none focus:border-teal [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
     />
   )
 }

@@ -49,7 +49,7 @@ export default function ExerciseDetail() {
         </div>
 
         {image && (
-          <figure className="mt-8 overflow-hidden rounded-3xl border border-white/6 bg-white">
+          <figure className="mt-8 overflow-hidden rounded-3xl border border-white/6 bg-[#fff]">
             <img
               src={image}
               alt={`${exercise.name}: start and end position`}
