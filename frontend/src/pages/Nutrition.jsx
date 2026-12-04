@@ -130,6 +130,16 @@ export default function Nutrition() {
           <p className="mt-8 text-sm text-mute">Complete your profile to see daily calorie and macro targets.</p>
         )}
 
+        <div className="mt-4">
+          <MealPlanCard
+            goal={goal}
+            date={selectedDate}
+            calorieTarget={targets?.calories}
+            loggedFoods={foodLogs ?? []}
+            onLog={handleLogPlanMeal}
+          />
+        </div>
+
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
           <div className="space-y-4 lg:col-span-7">
             <FoodLogForm onAdd={handleAddFood} />
@@ -146,13 +156,6 @@ export default function Nutrition() {
               target={targets?.water ?? DEFAULT_WATER_TARGET}
               onChange={handleWaterChange}
               saving={savingWater || !foodLogs}
-            />
-            <MealPlanCard
-              goal={goal}
-              date={selectedDate}
-              calorieTarget={targets?.calories}
-              loggedFoods={foodLogs ?? []}
-              onLog={handleLogPlanMeal}
             />
           </div>
         </div>

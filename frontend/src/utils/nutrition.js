@@ -1,5 +1,5 @@
 import { FOODS, findFood } from '../constants/foods.js'
-import { ADJUSTABLE_FOODS, MEAL_PLAN_WEEK } from '../constants/nutrition.js'
+import { ADJUSTABLE_FOODS, COUNTED_FOODS, MEAL_PLAN_WEEK } from '../constants/nutrition.js'
 
 export function sumMacros(logs) {
   return logs.reduce(
@@ -27,9 +27,10 @@ export function searchFoods(query, limit = 6) {
   const text = query.trim().toLowerCase()
   if (!text) return []
 
-  return FOODS
-    .filter((food) => [food.name, ...food.aliases].some((word) => word.toLowerCase().includes(text)))
-    .slice(0, limit)
+  return FOODS.filter((food) => [food.name, ...food.aliases].some((word) => word.toLowerCase().includes(text))).slice(
+    0,
+    limit,
+  )
 }
 
 export function formatAmount(amount) {
@@ -53,8 +54,15 @@ function roundToHalf(value) {
   return Math.max(0.5, Math.round(value * 2) / 2)
 }
 
+// Roti, puri and similar foods are eaten whole, so they are never given as half pieces.
+function roundPortion(food, value) {
+  return COUNTED_FOODS.includes(food.id) ? Math.max(1, Math.round(value)) : roundToHalf(value)
+}
+
 function adjustPortions(day, calorieTarget) {
-  const items = day.flatMap((meal) => meal.items.map(([foodId, amount]) => ({ meal: meal.meal, food: findFood(foodId), amount })))
+  const items = day.flatMap((meal) =>
+    meal.items.map(([foodId, amount]) => ({ meal: meal.meal, food: findFood(foodId), amount })),
+  )
   const baseCalories = items.reduce((total, item) => total + item.food.calories * item.amount, 0)
   const adjustable = items.filter((item) => ADJUSTABLE_FOODS.includes(item.food.id))
   const adjustableCalories = adjustable.reduce((total, item) => total + item.food.calories * item.amount, 0)
@@ -64,7 +72,7 @@ function adjustPortions(day, calorieTarget) {
   const scale = Math.max(0.5, 1 + (calorieTarget - baseCalories) / adjustableCalories)
 
   return items.map((item) =>
-    ADJUSTABLE_FOODS.includes(item.food.id) ? { ...item, amount: roundToHalf(item.amount * scale) } : item,
+    ADJUSTABLE_FOODS.includes(item.food.id) ? { ...item, amount: roundPortion(item.food, item.amount * scale) } : item,
   )
 }
 

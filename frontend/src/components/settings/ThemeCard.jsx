@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { applyTheme, getTheme } from '../../utils/theme.js'
+import { useTheme } from '../../utils/theme.js'
 import SettingsSection from './SettingsSection.jsx'
 
 const OPTIONS = [
@@ -8,12 +7,7 @@ const OPTIONS = [
 ]
 
 export default function ThemeCard() {
-  const [theme, setTheme] = useState(getTheme)
-
-  const choose = (value) => {
-    applyTheme(value)
-    setTheme(value)
-  }
+  const [theme, choose] = useTheme()
 
   return (
     <SettingsSection

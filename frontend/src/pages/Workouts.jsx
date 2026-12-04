@@ -9,7 +9,10 @@ import { EXERCISE_CATEGORIES, EXERCISES, GOAL_TRAINING } from '../constants/exer
 import { useProfile } from '../context/ProfileContext.jsx'
 import { useWorkout } from '../context/WorkoutContext.jsx'
 import AppLayout from '../layouts/AppLayout.jsx'
+import { LEVEL_EXERCISES } from '../constants/plans.js'
 import { getTodaysPlan } from '../utils/workouts.js'
+
+const LEVEL_FILTERS = ['For my level', 'All levels']
 
 export default function Workouts() {
   const navigate = useNavigate()
@@ -17,12 +20,15 @@ export default function Workouts() {
   const { activeWorkout, startWorkout } = useWorkout()
   const [category, setCategory] = useState('All')
   const [search, setSearch] = useState('')
+  const [levelFilter, setLevelFilter] = useState(LEVEL_FILTERS[0])
 
   const plan = getTodaysPlan(goal, level)
   const query = search.trim().toLowerCase()
+  const myLevels = LEVEL_EXERCISES[level] ?? LEVEL_EXERCISES.intermediate
   const exercises = EXERCISES.filter(
     (exercise) =>
       (category === 'All' || exercise.category === category) &&
+      (levelFilter !== LEVEL_FILTERS[0] || myLevels.includes(exercise.level)) &&
       (exercise.name.toLowerCase().includes(query) ||
         exercise.muscles.some((muscle) => muscle.toLowerCase().includes(query))),
   )
@@ -50,7 +56,11 @@ export default function Workouts() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <h2 className="text-xl font-semibold tracking-tight">Exercise library</h2>
-              <p className="mt-1 text-sm text-mute">{EXERCISES.length} exercises with step-by-step instructions.</p>
+              <p className="mt-1 text-sm text-mute">
+                {levelFilter === LEVEL_FILTERS[0]
+                  ? `${exercises.length} exercises picked for your ${level ?? 'intermediate'} level. Change your level in your profile.`
+                  : `${EXERCISES.length} exercises with step-by-step instructions.`}
+              </p>
             </div>
             <div className="w-full lg:w-72">
               <TextField
@@ -64,6 +74,14 @@ export default function Workouts() {
           </div>
 
           <div className="mt-5">
+            <CategoryFilter
+              categories={LEVEL_FILTERS}
+              value={levelFilter}
+              onChange={setLevelFilter}
+              label="Exercise level"
+            />
+          </div>
+          <div className="mt-3">
             <CategoryFilter categories={EXERCISE_CATEGORIES} value={category} onChange={setCategory} />
           </div>
 

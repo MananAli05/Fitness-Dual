@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Alert from '../components/common/Alert.jsx'
+import ThemeToggle from '../components/common/ThemeToggle.jsx'
 import NotificationBell from '../components/notifications/NotificationBell.jsx'
 import PhaseCard from '../components/dashboard/PhaseCard.jsx'
 import TodayStats from '../components/dashboard/TodayStats.jsx'
@@ -105,7 +106,8 @@ export default function Dashboard() {
               {getGreeting()}, <span className="capitalize">{name}</span>
             </h1>
           </div>
-          <div className="hidden lg:block">
+          <div className="hidden items-center gap-2 lg:flex">
+            <ThemeToggle />
             <NotificationBell />
           </div>
         </header>

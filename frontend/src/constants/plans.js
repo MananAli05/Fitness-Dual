@@ -68,6 +68,25 @@ export const LEVEL_SET_CHANGE = {
   advanced: 1,
 }
 
+export const LEVEL_REP_CHANGE = {
+  beginner: -2,
+  intermediate: 0,
+  advanced: 2,
+}
+
+export const LEVEL_SECONDS_CHANGE = {
+  beginner: -10,
+  intermediate: 0,
+  advanced: 15,
+}
+
+// Which exercise levels the library shows for each training level.
+export const LEVEL_EXERCISES = {
+  beginner: ['Beginner'],
+  intermediate: ['Beginner', 'Intermediate'],
+  advanced: ['Intermediate', 'Advanced'],
+}
+
 export const MINUTES_PER_SET = {
   bulk: 2.5,
   cut: 1.75,

@@ -1,11 +1,20 @@
 import { findExercise } from '../constants/exercises.js'
-import { LEVEL_SET_CHANGE, LEVEL_SWAPS, MINUTES_PER_SET, WEEKLY_PLANS } from '../constants/plans.js'
+import {
+  LEVEL_REP_CHANGE,
+  LEVEL_SECONDS_CHANGE,
+  LEVEL_SET_CHANGE,
+  LEVEL_SWAPS,
+  MINUTES_PER_SET,
+  WEEKLY_PLANS,
+} from '../constants/plans.js'
 import { daysAgo, startOfWeek, toDateKey, weeksBetween } from './dates.js'
 
 export function getTarget(exercise, goal, level) {
   const target = exercise[goal] ?? exercise.bulk
   const sets = Math.max(2, target.sets + (LEVEL_SET_CHANGE[level] ?? 0))
-  return { ...target, sets }
+  if (target.seconds)
+    return { ...target, sets, seconds: Math.max(15, target.seconds + (LEVEL_SECONDS_CHANGE[level] ?? 0)) }
+  return { ...target, sets, reps: Math.max(5, target.reps + (LEVEL_REP_CHANGE[level] ?? 0)) }
 }
 
 export function formatTarget(exercise, goal, level) {
