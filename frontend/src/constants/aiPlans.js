@@ -1,0 +1,72 @@
+import { CalendarDays, Crown, Home, TrendingUp } from 'lucide-react'
+
+// Prices are shown only. Online payment is not connected yet.
+export const AI_PLANS = [
+  {
+    id: 'free',
+    name: 'Free',
+    icon: Home,
+    description: 'One AI session to see how live rep counting works.',
+    price: 'Rs 0',
+    period: '/ one time',
+    features: [
+      ['1 AI session', true],
+      ['Live rep counting', true],
+      ['Voice form tips', true],
+      ['Unlimited sessions', false],
+      ['All 6 AI exercises', false],
+    ],
+  },
+  {
+    id: 'monthly',
+    name: 'Monthly',
+    icon: CalendarDays,
+    description: 'Full AI Coach access, month to month. Good for trying a routine.',
+    price: 'Rs 5,000',
+    period: '/ month',
+    billed: 'Billed every month',
+    features: [
+      ['Unlimited AI sessions', true],
+      ['All 6 AI exercises', true],
+      ['Live rep counting', true],
+      ['Voice form tips', true],
+      ['Weekly progress report', false],
+      ['Priority support', false],
+    ],
+  },
+  {
+    id: 'six-months',
+    name: '6 Months',
+    icon: TrendingUp,
+    recommended: true,
+    description: 'Enough time to finish a full bulk or cut phase with the AI Coach.',
+    price: 'Rs 2,500',
+    period: '/ month',
+    saving: 'Save Rs 15,000 (50% off)',
+    billed: 'Rs 15,000 billed every 6 months',
+    features: [
+      ['Everything in Monthly', true, true],
+      ['Weekly progress report', true],
+      ['Form score for each exercise', true],
+      ['Personal rep targets', true],
+      ['Priority support', false],
+    ],
+  },
+  {
+    id: 'yearly',
+    name: '12 Months',
+    icon: Crown,
+    description: 'The lowest monthly price for people who train all year.',
+    price: 'Rs 2,083',
+    period: '/ month',
+    saving: 'Save Rs 35,000 (58% off)',
+    billed: 'Rs 25,000 billed every year',
+    features: [
+      ['Everything in 6 Months', true, true],
+      ['Priority support', true],
+      ['Early access to new AI exercises', true],
+      ['Download workout reports (PDF)', true],
+      ['2 months free', true],
+    ],
+  },
+]

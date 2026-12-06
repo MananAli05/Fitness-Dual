@@ -9,6 +9,7 @@ import AppLayout from '../layouts/AppLayout.jsx'
 import { loadPoseModel } from '../lib/pose.js'
 import { saveWorkout } from '../lib/workouts.js'
 import { RepCounter, readSides, smoothPoints, toSquarePoints } from '../utils/reps.js'
+import { hasUsedAiTrial, markAiTrialUsed } from '../utils/aiTrial.js'
 import { getTarget } from '../utils/workouts.js'
 
 const MESSAGES = {
@@ -94,6 +95,7 @@ export default function AiSession() {
   const { goal, level } = useProfile()
   const exercise = findExercise(exerciseId)
   const rules = AI_RULES[exerciseId]
+  const [trialUsed] = useState(() => hasUsedAiTrial(user.id))
 
   const videoRef = useRef(null)
   const canvasRef = useRef(null)
@@ -120,7 +122,7 @@ export default function AiSession() {
 
   useEffect(() => {
     const rules = AI_RULES[exerciseId]
-    if (!rules) return
+    if (!rules || trialUsed) return
     counterRef.current = new RepCounter(rules)
 
     let stream = null
@@ -212,7 +214,7 @@ export default function AiSession() {
       stream?.getTracks().forEach((track) => track.stop())
       window.speechSynthesis?.cancel()
     }
-  }, [exerciseId, attempt])
+  }, [exerciseId, attempt, trialUsed])
 
   function retry() {
     setError('')
@@ -250,6 +252,7 @@ export default function AiSession() {
     videoRef.current?.srcObject?.getTracks().forEach((track) => track.stop())
 
     if (reps > 0) {
+      markAiTrialUsed(user.id)
       const { error: saveFailed } = await saveWorkout({
         userId: user.id,
         title: `AI ${exercise.name}`,
@@ -272,7 +275,7 @@ export default function AiSession() {
     changePhase('done')
   }
 
-  if (!exercise || !rules) return <Navigate to="/ai-coach" replace />
+  if (!exercise || !rules || trialUsed) return <Navigate to="/ai-coach" replace />
 
   if (phase === 'done') {
     return (

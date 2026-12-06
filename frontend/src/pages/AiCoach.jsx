@@ -1,19 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AiExerciseCard from '../components/aiCoach/AiExerciseCard.jsx'
+import AiPlans from '../components/aiCoach/AiPlans.jsx'
+import TrialModal from '../components/aiCoach/TrialModal.jsx'
 import Card from '../components/common/Card.jsx'
 import PageHeader from '../components/common/PageHeader.jsx'
 import { AI_EXERCISES } from '../constants/aiExercises.js'
 import { AI_RULES } from '../constants/aiRules.js'
 import { findExercise } from '../constants/exercises.js'
+import { useAuth } from '../context/AuthContext.jsx'
 import { useProfile } from '../context/ProfileContext.jsx'
 import AppLayout from '../layouts/AppLayout.jsx'
+import { hasUsedAiTrial } from '../utils/aiTrial.js'
 import { formatTarget } from '../utils/workouts.js'
 
 const TIPS = ['Stand 2 to 3 metres from the camera', 'Keep your whole body in the frame', 'Use a well lit room']
 
 export default function AiCoach() {
+  const { user } = useAuth()
   const { goal, level } = useProfile()
+  const trialUsed = hasUsedAiTrial(user.id)
+  const [showTrial, setShowTrial] = useState(!trialUsed)
   const [selectedId, setSelectedId] = useState(null)
   const detailsRef = useRef(null)
 
@@ -31,14 +38,27 @@ export default function AiCoach() {
   }))
   const selected = exercises.find((item) => item.id === selectedId)
 
+  if (trialUsed) {
+    return (
+      <AppLayout>
+        <AiPlans />
+      </AppLayout>
+    )
+  }
+
   return (
     <AppLayout>
+      {showTrial && <TrialModal onClose={() => setShowTrial(false)} />}
       <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-8 lg:py-8">
         <PageHeader
           eyebrow="AI Coach"
           title="Train with your camera"
           subtitle="Pick an exercise. The camera counts your reps and checks your form while you train."
         />
+
+        <span className="mt-4 inline-block rounded-full bg-volt/15 px-3 py-1.5 text-xs font-semibold text-volt">
+          Free trial: 1 AI session left
+        </span>
 
         <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-soft">
           {TIPS.map((tip, index) => (
