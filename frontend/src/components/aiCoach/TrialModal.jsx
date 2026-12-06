@@ -20,10 +20,10 @@ export default function TrialModal({ onClose }) {
           <Gift className="h-5 w-5" strokeWidth={2} />
         </span>
         <h2 id="trial-title" className="mt-4 text-xl font-semibold tracking-tight">
-          Your first AI session is free
+          Your first 2 AI sessions are free
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-soft">
-          Try one full set with the AI Coach. After that, pick a plan to keep using it.
+          Try two full sets with the AI Coach. After that, pick a plan to keep using it.
         </p>
         <button
           type="button"

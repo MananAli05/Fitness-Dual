@@ -11,7 +11,7 @@ import { findExercise } from '../constants/exercises.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useProfile } from '../context/ProfileContext.jsx'
 import AppLayout from '../layouts/AppLayout.jsx'
-import { hasUsedAiTrial } from '../utils/aiTrial.js'
+import { AI_TRIAL_LIMIT, getAiTrialsLeft } from '../utils/aiTrial.js'
 import { formatTarget } from '../utils/workouts.js'
 
 const TIPS = ['Stand 2 to 3 metres from the camera', 'Keep your whole body in the frame', 'Use a well lit room']
@@ -19,8 +19,9 @@ const TIPS = ['Stand 2 to 3 metres from the camera', 'Keep your whole body in th
 export default function AiCoach() {
   const { user } = useAuth()
   const { goal, level } = useProfile()
-  const trialUsed = hasUsedAiTrial(user.id)
-  const [showTrial, setShowTrial] = useState(!trialUsed)
+  const trialsLeft = getAiTrialsLeft(user.id)
+  const trialUsed = trialsLeft === 0
+  const [showTrial, setShowTrial] = useState(trialsLeft === AI_TRIAL_LIMIT)
   const [selectedId, setSelectedId] = useState(null)
   const detailsRef = useRef(null)
 
@@ -57,7 +58,7 @@ export default function AiCoach() {
         />
 
         <span className="mt-4 inline-block rounded-full bg-volt/15 px-3 py-1.5 text-xs font-semibold text-volt">
-          Free trial: 1 AI session left
+          Free trial: {trialsLeft} AI {trialsLeft === 1 ? 'session' : 'sessions'} left
         </span>
 
         <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-soft">

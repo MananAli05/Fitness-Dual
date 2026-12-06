@@ -1,17 +1,29 @@
-// The AI Coach gives every account one free session. It is remembered per account on this device.
+// The AI Coach gives every account a few free sessions. They are counted per account on this device.
+export const AI_TRIAL_LIMIT = 2
+
 const key = (userId) => `phaze-ai-trial-${userId}`
 
-export function hasUsedAiTrial(userId) {
+export function getAiTrialsUsed(userId) {
   try {
-    return localStorage.getItem(key(userId)) === 'used'
+    const saved = localStorage.getItem(key(userId))
+    if (saved === 'used') return 1
+    return Number(saved) || 0
   } catch {
-    return false
+    return 0
   }
+}
+
+export function getAiTrialsLeft(userId) {
+  return Math.max(0, AI_TRIAL_LIMIT - getAiTrialsUsed(userId))
+}
+
+export function hasUsedAiTrial(userId) {
+  return getAiTrialsLeft(userId) === 0
 }
 
 export function markAiTrialUsed(userId) {
   try {
-    localStorage.setItem(key(userId), 'used')
+    localStorage.setItem(key(userId), String(getAiTrialsUsed(userId) + 1))
   } catch {
     // Storage can be blocked in private mode; the trial then stays open for this visit.
   }

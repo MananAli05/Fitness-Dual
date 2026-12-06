@@ -9,7 +9,7 @@ export default function AiPlans() {
     <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-8 lg:py-12">
       <div className="mx-auto max-w-xl text-center">
         <span className="inline-block rounded-full border border-line px-3 py-1.5 text-xs text-soft">
-          You have used your free AI session
+          You have used your 2 free AI sessions
         </span>
         <h1 className="mt-4 text-[clamp(1.9rem,4.5vw,2.8rem)] leading-tight font-semibold tracking-[-0.04em]">
           Choose your AI Coach plan

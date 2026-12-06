@@ -6,11 +6,11 @@ export const AI_PLANS = [
     id: 'free',
     name: 'Free',
     icon: Home,
-    description: 'One AI session to see how live rep counting works.',
+    description: 'Two AI sessions to see how live rep counting works.',
     price: 'Rs 0',
     period: '/ one time',
     features: [
-      ['1 AI session', true],
+      ['2 AI sessions', true],
       ['Live rep counting', true],
       ['Voice form tips', true],
       ['Unlimited sessions', false],
